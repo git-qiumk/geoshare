@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIS实践与应用 - 地理数据黄金矿工</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="scanline"></div>
+
+    <header class="header">
+        <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="20" cy="20" r="18" stroke="url(#logoGrad)" stroke-width="2"/>
+                <ellipse cx="20" cy="20" rx="8" ry="18" stroke="url(#logoGrad)" stroke-width="1.5"/>
+                <line x1="2" y1="20" x2="38" y2="20" stroke="url(#logoGrad)" stroke-width="1.5"/>
+                <path d="M8 12 Q20 8 32 12" stroke="url(#logoGrad)" stroke-width="1.5" fill="none"/>
+                <path d="M8 28 Q20 32 32 28" stroke="url(#logoGrad)" stroke-width="1.5" fill="none"/>
+                <defs>
+                    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#FFD700"/>
+                        <stop offset="100%" style="stop-color:#FF6B9D"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <span class="logo-text">GIS实践与应用</span>
+        </div>
+
+        <div class="header-actions">
+        </div>
+
+        <div class="user-panel" id="userPanel">
+            <button class="btn-upload-header" id="btnShowUpload">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                上传数据
+            </button>
+
+            <button class="btn-login" id="btnShowLogin">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                登记
+            </button>
+
+            <div class="user-info hidden" id="userInfo">
+                <div class="coin-display">
+                    <svg class="coin-icon" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="url(#coinGrad)"/>
+                        <text x="12" y="16" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">G</text>
+                        <defs>
+                            <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FFD93D"/>
+                                <stop offset="100%" style="stop-color:#FF9F43"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="coin-count" id="coinCount">0</span>
+                </div>
+                <div class="user-details">
+                    <span class="user-name" id="userName">用户名</span>
+                </div>
+                <button class="btn-logout" id="btnLogout" title="退出登录">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="game-wrapper">
+            <div class="game-area">
+                <canvas id="gameCanvas" class="game-canvas"></canvas>
+                
+                <div class="game-controls">
+                    <button class="control-btn shake-btn" id="btnShake" title="刷新宝藏">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 4v6h-6M1 20v-6h6"/>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                        </svg>
+                        <span>刷新宝藏</span>
+                        <span class="btn-hint">免费</span>
+                    </button>
+
+                    <button class="control-btn grab-btn" id="btnGrab">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v10m0 0l-4-4m4 4l4-4"/>
+                            <rect x="4" y="12" width="16" height="8" rx="2"/>
+                            <path d="M6 20v2m12-2v2"/>
+                        </svg>
+                        <span>抓取</span>
+                        <span class="btn-cost">-1 币</span>
+                    </button>
+
+                    <button class="control-btn" id="btnCheat" style="display:none;"></button>
+                </div>
+
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-icon">🔗</div>
+                        <h3>提交链接</h3>
+                        <p>审核通过获得 <strong>+2 地理币</strong></p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">⛏️</div>
+                        <h3>挖矿抓取</h3>
+                        <p>消耗 <strong>1 地理币</strong> 抓取数据</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">💾</div>
+                        <h3>获取数据</h3>
+                        <p>抓取成功后在弹窗界面获取链接</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-panel">
+                <div class="data-panel-header">
+                    <h3>💎 数据列表 (<span id="dataCount">0</span>)</h3>
+                </div>
+                <div class="data-list" id="dataList"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="visitor-stats">
+            <div class="stat-item">
+                <span class="stat-value" id="statToday">0</span>
+                <span class="stat-label">今日访问</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statWeek">0</span>
+                <span class="stat-label">本周访问</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statTotal">0</span>
+                <span class="stat-label">总访问</span>
+            </div>
+        </div>
+        <div class="footer-links">
+            <span>© 2024 GeoShare</span>
+        </div>
+    </footer>
+
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>登记</h3>
+                <button class="modal-close" id="closeLogin">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">邮箱</label>
+                        <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginNickname">昵称（选填）</label>
+                        <input type="text" id="loginNickname" placeholder="给自己起个名字">
+                    </div>
+                    <button type="submit" class="btn-submit">开始探索</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="uploadModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📤 上传数据</h3>
+                <button class="modal-close" id="closeUpload">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label for="uploadDataName">数据名称</label>
+                        <input type="text" id="uploadDataName" placeholder="如：北京POI数据" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="uploadNetdiskLink">网盘链接</label>
+                        <input type="url" id="uploadNetdiskLink" placeholder="https://pan.baidu.com/s/xxx" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="uploadNetdiskPwd">提取码（选填）</label>
+                        <input type="text" id="uploadNetdiskPwd" placeholder="提取码">
+                    </div>
+                    <p class="upload-tip">审核通过后获得 <strong>+2 地理币</strong></p>
+                    <button type="submit" class="btn-submit">提交</button>
+                </form>
+                <div id="uploadResult" class="upload-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden">
+        <span id="toastMessage"></span>
+    </div>
+
+    <div id="grabbedLinkModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎁 抓取成功</h3>
+                <button class="modal-close" id="closeGrabbedLink">&times;</button>
+            </div>
+            <div class="modal-body" id="grabbedLinkContent"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js?v=13"></script>
+    <script src="js/auth.js?v=13"></script>
+    <script src="js/game.js?v=13"></script>
+    <script src="js/main.js?v=13"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  geoshare:
+    build: .
+    container_name: geoshare
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      # 持久化数据库文件
+      - ./data:/app/data
+      # 持久化上传文件（如果有）
+      - ./uploads:/app/uploads
+    environment:
+      - NODE_ENV=production
+    networks:
+      - geoshare-network
+
+networks:
+  geoshare-network:
+    driver: bridge

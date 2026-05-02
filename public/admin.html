@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIS实践与应用 管理后台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: var(--bg-dark);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            padding-top: 80px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .admin-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-nav-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-nav-btn:hover,
+        .admin-nav-btn.active {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .admin-nav-btn.active {
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .admin-nav-btn.attention {
+            border-color: var(--warning);
+            color: var(--warning);
+            animation: pulse 2s infinite;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-card-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .stat-card.accent { border-color: var(--accent); }
+        .stat-card.accent .stat-card-value { color: var(--accent); }
+        .stat-card.success { border-color: var(--success); }
+        .stat-card.success .stat-card-value { color: var(--success); }
+        .stat-card.warning { border-color: var(--warning); }
+        .stat-card.warning .stat-card-value { color: var(--warning); }
+
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .panel-header h2 { font-size: 20px; }
+
+        .search-box {
+            padding: 10px 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 14px;
+            width: 250px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .data-table th {
+            background: var(--bg-surface);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:hover td { background: rgba(0, 217, 255, 0.05); }
+        .data-table tr:last-child td { border-bottom: none; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--glass);
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--primary);
+        }
+
+        .badge.pending {
+            background: rgba(255, 159, 67, 0.2);
+            color: var(--warning);
+        }
+
+        .badge.approved {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+        }
+
+        .badge.rejected {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--error);
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 8px;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .action-btn.success { border-color: var(--success); color: var(--success); }
+        .action-btn.success:hover { background: var(--success); color: white; }
+        .action-btn.danger:hover { border-color: var(--error); color: var(--error); }
+
+        /* 登录页面 */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .login-box h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .login-box p {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--primary), #0099CC);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--bg-dark);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .login-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover { color: var(--primary); }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            padding: 16px 24px;
+            margin-bottom: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 14px;
+            box-shadow: var(--shadow-card);
+            animation: toastIn 0.3s ease;
+        }
+
+        .toast.error { border-color: var(--error); }
+        .toast.success { border-color: var(--success); }
+        .toast.warning { border-color: var(--warning); }
+
+        @keyframes toastIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 159, 67, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(255, 159, 67, 0); }
+        }
+
+        .link-info {
+            margin-top: 8px;
+            padding: 8px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+        }
+
+        .link-info a {
+            color: var(--primary);
+            word-break: break-all;
+        }
+
+        @media (max-width: 768px) {
+            .admin-stats { grid-template-columns: repeat(2, 1fr); }
+            .data-table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-page" id="loginPage">
+        <div class="login-box">
+            <h1>🛡️ 管理后台</h1>
+            <p>请输入管理员账号密码</p>
+            <form id="adminLoginForm">
+                <input type="text" id="adminUsername" placeholder="管理员邮箱" required>
+                <input type="password" id="adminPassword" placeholder="密码" required>
+                <button type="submit">登录</button>
+            </form>
+            <a href="/" class="back-link">← 返回首页</a>
+        </div>
+    </div>
+
+    <!-- 管理后台主界面 -->
+    <div class="admin-container hidden" id="adminPanel">
+        <header class="admin-header">
+            <h1>🛡️ GeoShare 管理后台</h1>
+            <div class="admin-nav">
+                <button class="admin-nav-btn active" data-panel="overview">概览</button>
+                <button class="admin-nav-btn" data-panel="submissions" id="btnSubmissions">
+                    待审核 <span class="badge pending" id="pendingCount">0</span>
+                </button>
+                <button class="admin-nav-btn" data-panel="users">用户</button>
+                <button class="admin-nav-btn" data-panel="data">数据</button>
+                <button class="admin-nav-btn" data-panel="settings">设置</button>
+            </div>
+            <button class="admin-nav-btn" id="btnLogout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                退出
+            </button>
+        </header>
+
+        <!-- 概览面板 -->
+        <div class="admin-panel active" id="panel-overview">
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-card-value" id="statUsers">0</div>
+                    <div class="stat-card-label">总用户数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-value" id="statData">0</div>
+                    <div class="stat-card-label">数据文件</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-card-value" id="statPending">0</div>
+                    <div class="stat-card-label">待审核</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-card-value" id="statDownloads">0</div>
+                    <div class="stat-card-label">总抓取次数</div>
+                </div>
+            </div>
+
+            <div class="panel-header">
+                <h2>📊 平台概览</h2>
+            </div>
+            <p style="color: var(--text-secondary); line-height: 1.8;">
+                欢迎使用 GeoShare 管理后台。<br><br>
+                <strong>主要功能：</strong><br>
+                • <strong>链接审核</strong>：审核用户提交的网盘链接，审核通过后给用户 +2 地理币<br>
+                • <strong>数据管理</strong>：添加、编辑、删除娃娃机中的数据娃娃<br>
+                • <strong>用户管理</strong>：查看用户信息和地理币余额<br>
+                • <strong>平台统计</strong>：监控平台运行状态
+            </p>
+
+            <div class="panel-header" style="margin-top: 32px;">
+                <h2>🔐 安全设置</h2>
+            </div>
+            <div class="form-group">
+                <label>当前密码</label>
+                <input type="password" id="oldPassword" placeholder="输入当前密码">
+            </div>
+            <div class="form-group">
+                <label>新密码</label>
+                <input type="password" id="newPassword" placeholder="输入新密码（至少6位）">
+            </div>
+            <button class="action-btn" onclick="changePassword()" style="margin-top: 12px;">修改密码</button>
+        </div>
+
+        <!-- 链接审核面板 -->
+        <div class="admin-panel" id="panel-submissions">
+            <div class="panel-header">
+                <h2>📋 网盘链接审核</h2>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>提交者</th>
+                        <th>数据名称</th>
+                        <th>描述</th>
+                        <th>网盘链接</th>
+                        <th>提交时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="submissionsTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary);">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 用户管理面板 -->
+        <div class="admin-panel" id="panel-users">
+            <div class="panel-header">
+                <h2>👥 用户管理</h2>
+                <input type="text" class="search-box" id="userSearch" placeholder="搜索邮箱或昵称...">
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>邮箱</th>
+                        <th>昵称</th>
+                        <th>地理币</th>
+                        <th>贡献数</th>
+                        <th>资产数</th>
+                        <th>注册时间</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary);">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 数据管理面板 -->
+        <div class="admin-panel" id="panel-data">
+            <div class="panel-header">
+                <h2>📦 数据娃娃管理</h2>
+                <button class="action-btn success" onclick="openAddModal()">+ 添加数据</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>文件名</th>
+                        <th>描述</th>
+                        <th>类型</th>
+                        <th>被抓次数</th>
+                        <th>添加时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary);">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 系统设置面板 -->
+        <div class="admin-panel" id="panel-settings">
+            <div class="panel-header">
+                <h2>⚙️ 系统设置</h2>
+            </div>
+
+            <div style="max-width: 600px;">
+                <div style="margin-bottom: 32px; padding: 24px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-lg);">
+                    <h3 style="margin-bottom: 20px; color: var(--primary);">💰 注册初始地理豆</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+                        设置新用户注册时获得的初始地理豆数量
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="flex: 1;">
+                            <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px;">初始地理豆数量</label>
+                            <input type="number" id="initCoinsInput" min="0" max="1000" value="5"
+                                style="width: 100%; padding: 12px; background: var(--bg-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); color: var(--text-primary); font-size: 16px;">
+                        </div>
+                        <button onclick="saveInitCoins()" style="padding: 12px 24px; background: var(--primary); border: none; border-radius: var(--radius-md); color: var(--bg-dark); font-weight: 600; cursor: pointer; margin-top: 22px;">
+                            保存设置
+                        </button>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-top: 12px; font-size: 12px;">
+                        * 设置范围：0-1000，建议设置为 3-10 之间
+                    </p>
+                </div>
+
+                <div style="padding: 24px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-lg);">
+                    <h3 style="margin-bottom: 16px; color: var(--primary);">ℹ️ 说明</h3>
+                    <ul style="color: var(--text-secondary); line-height: 2; font-size: 14px; padding-left: 20px;">
+                        <li>此设置只影响<strong>新注册用户</strong></li>
+                        <li>已注册用户的地理豆数量不会改变</li>
+                        <li>管理员初始地理豆不受此设置影响（固定为 9999）</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加数据模态框 -->
+    <div class="modal-overlay hidden" id="addModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:1000;">
+        <div style="width:90%;max-width:500px;padding:32px;background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius-lg);">
+            <h3 style="margin-bottom:24px;">➕ 添加数据娃娃</h3>
+            <input type="hidden" id="addDataId">
+            <div style="margin-bottom:16px;">
+                <label style="display:block;margin-bottom:8px;color:var(--text-secondary);font-size:14px;">数据名称 *</label>
+                <input type="text" id="addFilename" placeholder="例如：北京市POI数据2024.geojson" style="width:100%;padding:12px;background:var(--bg-surface);border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block;margin-bottom:8px;color:var(--text-secondary);font-size:14px;">数据描述</label>
+                <textarea id="addDescription" placeholder="简要描述数据内容..." style="width:100%;padding:12px;min-height:80px;background:var(--bg-surface);border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;resize:vertical;"></textarea>
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block;margin-bottom:8px;color:var(--text-secondary);font-size:14px;">网盘链接</label>
+                <input type="text" id="addNetdiskLink" placeholder="https://pan.baidu.com/s/xxx" style="width:100%;padding:12px;background:var(--bg-surface);border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block;margin-bottom:8px;color:var(--text-secondary);font-size:14px;">提取码</label>
+                <input type="text" id="addNetdiskPwd" placeholder="如：abcd" style="width:100%;padding:12px;background:var(--bg-surface);border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;">
+            </div>
+            <div style="display:flex;gap:12px;justify-content:flex-end;">
+                <button onclick="closeAddModal()" style="padding:10px 20px;background:transparent;border:1px solid var(--glass-border);border-radius:var(--radius-md);color:var(--text-secondary);cursor:pointer;">取消</button>
+                <button onclick="saveDataFile()" style="padding:10px 20px;background:var(--primary);border:none;border-radius:var(--radius-md);color:var(--bg-dark);font-weight:600;cursor:pointer;">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        let adminUser = null;
+        let allUsers = [];
+        let allData = [];
+        let allSubmissions = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAdminLogin();
+            bindEvents();
+            if (adminUser) {
+                showAdminPanel();
+                loadStats();
+            }
+        });
+
+        function bindEvents() {
+            document.getElementById('adminLoginForm').addEventListener('submit', handleLogin);
+            document.querySelectorAll('.admin-nav-btn[data-panel]').forEach(btn => {
+                btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
+            });
+            document.getElementById('btnLogout').addEventListener('click', handleLogout);
+            document.getElementById('userSearch').addEventListener('input', filterUsers);
+        }
+
+        async function checkAdminLogin() {
+            // 检查普通用户登录
+            try {
+                const response = await fetch('/api/auth/me');
+                if (response.ok) {
+                    const user = await response.json();
+                    if (user.is_admin) {
+                        adminUser = user;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            // 检查管理员登录（通过 /api/admin/stats）
+            try {
+                const response = await fetch('/api/admin/stats');
+                if (response.ok) {
+                    // 管理员已登录，从 stats 响应中获取基本信息
+                    // 注意：这里只是验证管理员身份，不需要获取详细信息
+                    adminUser = { is_admin: true };
+                }
+            } catch (e) {}
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showToast(data.error || '登录失败', 'error');
+                    return;
+                }
+                adminUser = data.user;
+                showAdminPanel();
+                loadStats();
+                // 加载待审核数据
+                loadSubmissions();
+                showToast('登录成功', 'success');
+            } catch (error) {
+                showToast('网络错误', 'error');
+            }
+        }
+
+        async function handleLogout() {
+            try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (e) {}
+            adminUser = null;
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+        }
+
+        function switchPanel(panelId) {
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.panel === panelId);
+            });
+            document.querySelectorAll('.admin-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === `panel-${panelId}`);
+            });
+
+            if (panelId === 'submissions') {
+                loadSubmissions();
+            } else if (panelId === 'users') {
+                loadUsers();
+            } else if (panelId === 'data') {
+                loadDataFiles();
+            } else if (panelId === 'settings') {
+                loadSettings();
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/admin/settings');
+                const data = await response.json();
+                document.getElementById('initCoinsInput').value = data.init_coins || 5;
+            } catch (error) {
+                showToast('加载设置失败', 'error');
+            }
+        }
+
+        async function saveInitCoins() {
+            const initCoins = parseInt(document.getElementById('initCoinsInput').value);
+
+            if (isNaN(initCoins) || initCoins < 0 || initCoins > 1000) {
+                showToast('请输入 0-1000 之间的数字', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ init_coins: initCoins })
+                });
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                showToast('设置已保存', 'success');
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'error');
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                const data = await response.json();
+                document.getElementById('statUsers').textContent = data.totalUsers;
+                document.getElementById('statData').textContent = data.totalData;
+                document.getElementById('statPending').textContent = data.pendingSubmissions;
+                document.getElementById('statDownloads').textContent = data.totalAssets;
+                document.getElementById('pendingCount').textContent = data.pendingSubmissions;
+
+                // 待审核按钮闪烁效果
+                const btnSubmissions = document.getElementById('btnSubmissions');
+                if (data.pendingSubmissions > 0) {
+                    btnSubmissions.classList.add('attention');
+                } else {
+                    btnSubmissions.classList.remove('attention');
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+
+        async function loadSubmissions() {
+            try {
+                const response = await fetch('/api/admin/submissions');
+                const data = await response.json();
+                allSubmissions = data.submissions || [];
+                renderSubmissions(allSubmissions);
+            } catch (error) {
+                showToast('加载审核数据失败', 'error');
+            }
+        }
+
+        function renderSubmissions(submissions) {
+            const tbody = document.getElementById('submissionsTableBody');
+            if (submissions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">暂无提交记录</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = submissions.map(sub => `
+                <tr>
+                    <td>${escapeHtml(sub.user_email || sub.nickname || '未知')}</td>
+                    <td><strong>${escapeHtml(sub.data_name)}</strong></td>
+                    <td style="max-width:150px;">${escapeHtml(sub.description || '-')}</td>
+                    <td>
+                        <div class="link-info">
+                            <a href="${escapeHtml(sub.netdisk_link)}" target="_blank">${escapeHtml(sub.netdisk_link)}</a>
+                            ${sub.netdisk_pwd ? `<br>提取码: <strong>${escapeHtml(sub.netdisk_pwd)}</strong>` : ''}
+                        </div>
+                    </td>
+                    <td>${formatDate(sub.created_at)}</td>
+                    <td><span class="badge ${sub.status}">${getStatusText(sub.status)}</span></td>
+                    <td>
+                        ${sub.status === 'pending' ? `
+                            <button class="action-btn success" onclick="approveSubmission(${sub.id})">通过</button>
+                            <button class="action-btn danger" onclick="rejectSubmission(${sub.id})">拒绝</button>
+                        ` : `<span style="color:var(--text-secondary)">${getStatusText(sub.status)}</span>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            return { pending: '待审核', approved: '已通过', rejected: '已拒绝' }[status] || status;
+        }
+
+        async function approveSubmission(id) {
+            if (!confirm('确认通过此链接审核吗？通过后用户将获得 +2 地理币。')) return;
+
+            try {
+                const response = await fetch(`/api/admin/submissions/${id}/approve`, { method: 'POST' });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '审核失败');
+                }
+
+                showToast(data.message || '审核通过！用户已获得 +2 地理币', 'success');
+                loadSubmissions();
+                loadStats();
+            } catch (error) {
+                console.error('审核失败:', error);
+                showToast('审核失败: ' + error.message, 'error');
+            }
+        }
+
+        async function rejectSubmission(id) {
+            if (!confirm('确认拒绝此链接吗？')) return;
+
+            try {
+                const response = await fetch(`/api/admin/submissions/${id}/reject`, { method: 'POST' });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.error || '操作失败');
+                }
+
+                const data = await response.json();
+                showToast(data.message || '已拒绝', 'success');
+                loadSubmissions();
+                loadStats();
+            } catch (error) {
+                console.error('拒绝失败:', error);
+                showToast('操作失败: ' + error.message, 'error');
+            }
+        }
+
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            if (!oldPassword || !newPassword) {
+                showToast('请填写完整信息', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showToast('新密码至少6位', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ oldPassword, newPassword })
+                });
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                showToast('密码修改成功', 'success');
+                document.getElementById('oldPassword').value = '';
+                document.getElementById('newPassword').value = '';
+            } catch (error) {
+                showToast('修改失败: ' + error.message, 'error');
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users');
+                const data = await response.json();
+                allUsers = data.users || [];
+                renderUsers(allUsers);
+            } catch (error) {
+                showToast('加载用户数据失败', 'error');
+            }
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">暂无用户</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${escapeHtml(user.email)}</td>
+                    <td>${escapeHtml(user.nickname || '-')}</td>
+                    <td><span class="badge">${user.coins} 币</span></td>
+                    <td>${user.contribution_count || 0}</td>
+                    <td>${user.asset_count || 0}</td>
+                    <td>${formatDate(user.created_at)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterUsers(e) {
+            const keyword = e.target.value.toLowerCase();
+            const filtered = allUsers.filter(user =>
+                user.email.toLowerCase().includes(keyword) ||
+                (user.nickname && user.nickname.toLowerCase().includes(keyword))
+            );
+            renderUsers(filtered);
+        }
+
+        async function loadDataFiles() {
+            try {
+                const response = await fetch('/api/admin/data');
+                const data = await response.json();
+                allData = data.files || [];
+                renderDataFiles(allData);
+            } catch (error) {
+                showToast('加载数据文件失败', 'error');
+            }
+        }
+
+        function renderDataFiles(files) {
+            const tbody = document.getElementById('dataTableBody');
+            if (files.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">暂无数据</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = files.map(file => `
+                <tr>
+                    <td>${file.id}</td>
+                    <td><strong>${escapeHtml(file.filename)}</strong></td>
+                    <td style="max-width:150px;">${escapeHtml(file.description || '-')}</td>
+                    <td><span class="badge">${file.file_type || '-'}</span></td>
+                    <td>${file.grab_count || 0}</td>
+                    <td>${formatDate(file.created_at)}</td>
+                    <td>
+                        <button class="action-btn" onclick="editDataFile(${file.id}, '${escapeHtml(file.filename)}', '${escapeHtml(file.description || '')}')">编辑</button>
+                        <button class="action-btn danger" onclick="deleteDataFile(${file.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddModal() {
+            document.getElementById('addDataId').value = '';
+            document.getElementById('addFilename').value = '';
+            document.getElementById('addDescription').value = '';
+            document.getElementById('addNetdiskLink').value = '';
+            document.getElementById('addNetdiskPwd').value = '';
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+        }
+
+        function editDataFile(id, filename, description) {
+            document.getElementById('addDataId').value = id;
+            document.getElementById('addFilename').value = filename;
+            document.getElementById('addDescription').value = description;
+            document.getElementById('addNetdiskLink').value = '';
+            document.getElementById('addNetdiskPwd').value = '';
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        async function saveDataFile() {
+            const id = document.getElementById('addDataId').value;
+            const filename = document.getElementById('addFilename').value.trim();
+            const description = document.getElementById('addDescription').value.trim();
+
+            if (!filename) {
+                showToast('数据名称不能为空', 'warning');
+                return;
+            }
+
+            try {
+                const url = id ? `/api/admin/data/${id}` : '/api/admin/data';
+                const method = id ? 'PUT' : 'POST';
+                const body = id
+                    ? JSON.stringify({ filename, description })
+                    : JSON.stringify({ filename, description, netdisk_link: document.getElementById('addNetdiskLink').value, netdisk_pwd: document.getElementById('addNetdiskPwd').value });
+
+                const response = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body
+                });
+
+                if (!response.ok) throw new Error('保存失败');
+
+                showToast(id ? '修改成功' : '添加成功', 'success');
+                closeAddModal();
+                loadDataFiles();
+                loadStats();
+            } catch (error) {
+                showToast('保存失败', 'error');
+            }
+        }
+
+        async function deleteDataFile(id) {
+            if (!confirm('确定要删除这个数据娃娃吗？')) return;
+
+            try {
+                const response = await fetch(`/api/admin/data/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('删除失败');
+
+                showToast('删除成功', 'success');
+                loadDataFiles();
+                loadStats();
+            } catch (error) {
+                showToast('删除失败', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'toastIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            return new Date(dateStr).toLocaleDateString('zh-CN');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
